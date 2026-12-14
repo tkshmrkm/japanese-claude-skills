@@ -1,0 +1,504 @@
+<!doctype html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>(見本)出張ホテル3候補の比較</title>
+<!--
+  report スキルの雛形。
+  - 見本の文と数値はすべて置き換える。使わない部品(比較カード、年表、折りたたみなど)は消す。
+  - 目次と節番号は main の中の h2[id] から自動で作る。h2 には必ず id を付ける。
+    番号を付けない節(結論、出典)は section に class="unnumbered" を付ける。
+    目次での表示名を変えたいときは h2 に data-toc="短い名前"。
+  - 比較する対象が2〜4つなら、対象ごとに c1〜c4 の色を決め、表、図、カードで同じ色を使う。
+  - 部品の使い方は references/typography-and-layout.md。
+-->
+<style>
+:root {
+  --bg: #ffffff;
+  --surface: #f6f7fa;
+  --ink: #1a1a1a;
+  --ink-soft: #4d4d4d;
+  --rule: #d8d8de;
+  --accent: #0017c1;      /* リンク、節番号、現在地 */
+  --accent-soft: #e8eeff;
+  --on-fill: #ffffff;     /* 塗りの上の文字 */
+  /* 比較対象の色: 別々の色相にする(同じ色の濃淡にしない) */
+  --cat-1: #3460fb;  /* 青 */
+  --cat-2: #fb5b01;  /* 橙 */
+  --cat-3: #259d63;  /* 緑 */
+  --cat-4: #7a4ee0;  /* 紫 */
+  --pos: #0017c1;
+  --neg: #ce0000;
+  /* 囲みの色: 種類ごとに色相を変え、ラベルの文字と線の種類でも区別する */
+  --premise: #0055ad;  --premise-bg: #eef5ff;
+  --caveat: #ac3e00;   --caveat-bg: #fff2e8;
+  --unknown: #4d4d4d;  --unknown-bg: #f0f0f0;
+  --watch: #115a36;    --watch-bg: #e9f6ee;
+  --proposal: #6b3fc4; --proposal-bg: #f3eefd;
+  --sans: "BIZ UDPGothic", "Hiragino Sans", "Hiragino Kaku Gothic ProN", "Yu Gothic UI", "Yu Gothic", Meiryo, "Noto Sans JP", system-ui, sans-serif;
+  --mono: ui-monospace, "BIZ UDGothic", Consolas, "Courier New", monospace;
+  --measure: 40em;
+}
+@media screen and (prefers-color-scheme: dark) {
+  :root:not([data-theme="light"]) {
+    --bg: #121216; --surface: #1c1c23; --ink: #eeeef2; --ink-soft: #b4b4bd; --rule: #3a3a44;
+    --accent: #9db4ff; --accent-soft: #1f2748; --on-fill: #121216;
+    --cat-1: #7b9bff; --cat-2: #ff9a52; --cat-3: #4cc98b; --cat-4: #b59bff;
+    --pos: #9db4ff; --neg: #ff8a8a;
+    --premise: #8cc4ff;  --premise-bg: #142235;
+    --caveat: #ffb07a;   --caveat-bg: #2e1c10;
+    --unknown: #c8c8cf;  --unknown-bg: #24242b;
+    --watch: #8fd6ad;    --watch-bg: #11281c;
+    --proposal: #c3a8ff; --proposal-bg: #231a38;
+  }
+}
+@media screen {
+  :root[data-theme="dark"] {
+    --bg: #121216; --surface: #1c1c23; --ink: #eeeef2; --ink-soft: #b4b4bd; --rule: #3a3a44;
+    --accent: #9db4ff; --accent-soft: #1f2748; --on-fill: #121216;
+    --cat-1: #7b9bff; --cat-2: #ff9a52; --cat-3: #4cc98b; --cat-4: #b59bff;
+    --pos: #9db4ff; --neg: #ff8a8a;
+    --premise: #8cc4ff;  --premise-bg: #142235;
+    --caveat: #ffb07a;   --caveat-bg: #2e1c10;
+    --unknown: #c8c8cf;  --unknown-bg: #24242b;
+    --watch: #8fd6ad;    --watch-bg: #11281c;
+    --proposal: #c3a8ff; --proposal-bg: #231a38;
+  }
+}
+
+*, *::before, *::after { box-sizing: border-box; }
+html { background: var(--bg); color: var(--ink); -webkit-text-size-adjust: 100%; }
+@media (prefers-reduced-motion: no-preference) { html { scroll-behavior: smooth; } }
+body { margin: 0; font: 16px/1.8 var(--sans); background: var(--bg); color: var(--ink); }
+a { color: var(--accent); text-underline-offset: .2em; }
+:focus-visible { outline: 2px solid var(--accent); outline-offset: 2px; }
+code { font-family: var(--mono); font-size: .9em; }
+
+/* 比較対象の色 */
+.c1 { --sw: var(--cat-1); }
+.c2 { --sw: var(--cat-2); }
+.c3 { --sw: var(--cat-3); }
+.c4 { --sw: var(--cat-4); }
+.sw { display: inline-block; width: .8em; height: .8em; margin-right: .45em; border-radius: 2px; background: var(--sw); vertical-align: -.05em; }
+
+/* 全体の配置: スマホは1列、1100px以上で左に目次 */
+.page { max-width: 74rem; margin: 0 auto; padding: 2rem 1.25rem 5rem; display: grid; grid-template-columns: minmax(0, 1fr); gap: 2rem 3rem; }
+@media (min-width: 1100px) {
+  .page { grid-template-columns: 15rem minmax(0, 1fr); padding-top: 3rem; }
+  .page.no-toc { grid-template-columns: minmax(0, 1fr); }
+}
+
+/* 見出し部 */
+.page-head { grid-column: 1 / -1; border-bottom: 3px solid var(--accent); padding-bottom: 1.25rem; }
+.kicker { display: inline-block; margin: 0; padding: .1rem .6rem; border-radius: 3px; background: var(--accent); color: var(--on-fill); font-size: .8125rem; font-weight: 700; }
+h1 { margin: .5rem 0 .5rem; font-size: clamp(1.5rem, 1.2rem + 1.4vw, 2rem); line-height: 1.4; font-feature-settings: "palt" 1; max-width: 30em; }
+.subtitle { margin: 0 0 .75rem; color: var(--ink-soft); max-width: var(--measure); }
+.meta { display: flex; flex-wrap: wrap; gap: .25rem 1.5rem; margin: 0; padding: 0; list-style: none; font-size: .875rem; color: var(--ink-soft); }
+.meta b { margin-right: .5em; color: var(--ink); font-weight: 700; }
+.head-tools { margin-top: .75rem; }
+.theme-btn { font: inherit; font-size: .8125rem; padding: .2rem .75rem; border: 1px solid var(--rule); border-radius: 4px; background: var(--surface); color: var(--ink); cursor: pointer; }
+
+/* 節番号(JSが h2 の先頭に入れる) */
+.sec-no { display: inline-flex; align-items: center; justify-content: center; min-width: 1.75em; height: 1.75em; margin-right: .5em; padding: 0 .3em; border-radius: 4px; background: var(--accent); color: var(--on-fill); font-size: .8em; font-weight: 700; font-variant-numeric: tabular-nums; vertical-align: .1em; }
+
+/* 目次 */
+.toc { font-size: .9375rem; }
+.toc details { border: 1px solid var(--rule); border-radius: 6px; padding: .75rem 1rem; background: var(--surface); }
+.toc summary { font-weight: 700; cursor: pointer; }
+.toc ol { list-style: none; margin: .5rem 0 0; padding: 0; }
+.toc li + li { margin-top: .125rem; }
+.toc a { display: flex; gap: .6em; align-items: baseline; padding: .45rem .6rem; border-radius: 4px; border-left: 3px solid transparent; color: var(--ink); text-decoration: none; line-height: 1.5; }
+.toc a:hover { background: var(--accent-soft); }
+.toc .toc-no { flex: none; min-width: 1.6em; padding: 0 .25em; border: 1px solid var(--accent); border-radius: 3px; color: var(--accent); font-size: .8125rem; font-weight: 700; text-align: center; font-variant-numeric: tabular-nums; }
+.toc .toc-no.blank { border-color: transparent; }
+.toc a[aria-current="true"] { background: var(--accent-soft); border-left-color: var(--accent); font-weight: 700; }
+.toc a[aria-current="true"] .toc-no { background: var(--accent); color: var(--on-fill); }
+.toc a[aria-current="true"] .toc-no.blank { background: none; }
+@media (min-width: 1100px) {
+  .toc { position: sticky; top: 1.5rem; align-self: start; max-height: calc(100vh - 3rem); overflow-y: auto; }
+  .toc summary { list-style: none; cursor: default; pointer-events: none; color: var(--ink-soft); font-size: .8125rem; letter-spacing: .1em; }
+  .toc summary::-webkit-details-marker { display: none; }
+}
+.to-toc { position: fixed; right: 1rem; bottom: 1rem; z-index: 10; padding: .45rem 1.1rem; border-radius: 999px; background: var(--accent); color: var(--on-fill); font-size: .875rem; font-weight: 700; text-decoration: none; box-shadow: 0 2px 6px rgba(0,0,0,.25); }
+@media (min-width: 1100px) { .to-toc { display: none; } }
+
+/* 本文 */
+main { min-width: 0; }
+main > section { margin: 0 0 3.5rem; }
+h2 { margin: 0 0 .75rem; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: 1.375rem; line-height: 1.5; font-feature-settings: "palt" 1; scroll-margin-top: 1rem; }
+h3 { margin: 2rem 0 .5rem; padding-left: .6rem; border-left: 4px solid var(--rule); font-size: 1.125rem; line-height: 1.5; scroll-margin-top: 1rem; }
+p, ul, ol, dl { margin: 0 0 1rem; }
+main p, main li, main dl, .lead, .callout { max-width: var(--measure); }
+ul, ol { padding-left: 1.5em; }
+li + li { margin-top: .25rem; }
+/* 節の結論一文 */
+.lead { margin: 0 0 1.25rem; padding: .5rem .9rem; border-left: 4px solid var(--accent); background: var(--accent-soft); border-radius: 0 4px 4px 0; font-size: 1.0625rem; font-weight: 700; line-height: 1.7; }
+sup a { text-decoration: none; font-size: .8em; padding: 0 .1em; }
+
+/* 結論の囲み */
+.summary { margin: 0 0 3.5rem; padding: 1.25rem 1.5rem; border: 2px solid var(--accent); border-radius: 6px; background: var(--surface); }
+.summary h2 { border: 0; padding: 0; margin-bottom: .75rem; font-size: 1.125rem; color: var(--accent); }
+.summary ol { margin: 0; padding-left: 1.5em; }
+.summary li { max-width: var(--measure); }
+.summary li::marker { color: var(--accent); font-weight: 700; }
+.summary .note { margin: .75rem 0 0; font-size: .9375rem; color: var(--ink-soft); }
+
+/* 囲み: 種類ごとに色相、塗りのラベル、線の種類を変える */
+.callout { margin: 1.25rem 0; padding: .75rem 1rem; border-left: 5px solid var(--c); border-radius: 0 6px 6px 0; background: var(--c-bg); }
+.callout > :last-child { margin-bottom: 0; }
+.callout ul { padding-left: 1.25em; }
+.callout-label { display: inline-block; margin: 0 0 .4rem; padding: .05rem .6rem; border-radius: 3px; background: var(--c); color: var(--on-fill); font-size: .8125rem; font-weight: 700; letter-spacing: .05em; }
+.callout-premise  { --c: var(--premise);  --c-bg: var(--premise-bg); }
+.callout-caveat   { --c: var(--caveat);   --c-bg: var(--caveat-bg); }
+.callout-unknown  { --c: var(--unknown);  --c-bg: var(--unknown-bg); border-left-style: dashed; }
+.callout-watch    { --c: var(--watch);    --c-bg: var(--watch-bg); border-left-style: double; border-left-width: 7px; }
+.callout-proposal { --c: var(--proposal); --c-bg: var(--proposal-bg); border-left-style: dotted; border-left-width: 6px; }
+
+/* 文中のラベル */
+.tag { display: inline-block; margin: 0 .25em; padding: 0 .4em; border: 1px solid currentColor; border-radius: 3px; font-size: .75rem; font-weight: 700; line-height: 1.5; vertical-align: .1em; white-space: nowrap; }
+.tag-est { color: var(--caveat); }
+.tag-unk { color: var(--unknown); border-style: dashed; }
+.tag-chk { color: var(--premise); }
+.tag-best { color: var(--on-fill); background: var(--accent); border-color: var(--accent); }
+
+/* 表: はみ出しは表の中だけで横スクロール */
+.table-wrap { margin: 1.5rem 0; overflow-x: auto; -webkit-overflow-scrolling: touch; }
+table { width: 100%; border-collapse: collapse; font-size: .9375rem; line-height: 1.6; }
+caption { caption-side: top; padding: 0 0 .5rem; text-align: left; font-weight: 700; }
+caption small { display: block; font-weight: 400; font-size: .8125rem; color: var(--ink-soft); }
+th, td { padding: .55rem .75rem; border-bottom: 1px solid var(--rule); text-align: left; vertical-align: top; }
+td:not(.num) { min-width: 9em; }  /* スマホで短い文の列が細く縦に伸びるのを防ぐ */
+.scroll-hint { display: none; margin: 0 0 .25rem; font-size: .8125rem; color: var(--ink-soft); }
+.table-wrap.scrollable .scroll-hint { display: block; position: sticky; left: 0; }
+thead th { background: var(--surface); border-bottom: 2px solid var(--ink); font-size: .875rem; white-space: nowrap; }
+tbody tr:nth-child(even) { background: var(--surface); }
+tbody th { font-weight: 700; white-space: nowrap; }
+tbody th[class^="c"], tbody th[class*=" c"] { box-shadow: inset 4px 0 0 var(--sw); }
+.num { text-align: right; font-variant-numeric: tabular-nums; white-space: nowrap; }
+.pos { color: var(--pos); font-weight: 700; }
+.neg { color: var(--neg); font-weight: 700; }
+.source { margin: .5rem 0 0; font-size: .8125rem; color: var(--ink-soft); }
+
+/* 図 */
+figure { margin: 1.5rem 0; }
+figcaption { margin-top: .5rem; font-size: .875rem; color: var(--ink-soft); max-width: var(--measure); }
+figcaption b { color: var(--ink); margin-right: .5em; }
+/* SVGの図は viewBox の幅を420前後にし、表示幅を28remまでにする(スマホでも文字が12px前後に保てる) */
+.chart { max-width: 28rem; }
+.chart svg { display: block; width: 100%; height: auto; }
+.chart .label { fill: var(--ink); font-size: 15px; font-weight: 700; }
+.chart .value { fill: var(--ink); font-size: 15px; font-variant-numeric: tabular-nums; }
+.chart .bar { fill: var(--sw, var(--ink-soft)); }
+.chart .axis { stroke: var(--ink-soft); stroke-width: 1; }
+
+/* 比較カード(対象を横に並べるときだけ使う) */
+.options { display: grid; grid-template-columns: repeat(auto-fit, minmax(15rem, 1fr)); gap: 1rem; margin: 1.5rem 0; }
+.option { padding: 1rem 1.25rem; border: 1px solid var(--rule); border-top: 5px solid var(--sw, var(--rule)); border-radius: 6px; background: var(--bg); }
+.option h3 { margin: 0 0 .5rem; padding: 0; border: 0; font-size: 1.0625rem; }
+.option dl { margin: 0; }
+.option dt { display: inline-block; margin-top: .25rem; padding: 0 .45rem; border-radius: 3px; font-size: .75rem; font-weight: 700; }
+.option dt.pro { background: var(--watch-bg); color: var(--watch); }
+.option dt.con { background: var(--caveat-bg); color: var(--caveat); }
+.option dd { margin: .15rem 0 .5rem; }
+
+/* 折りたたみ */
+details.more { margin: 1rem 0; padding: .5rem 1rem; border: 1px solid var(--rule); border-radius: 6px; max-width: var(--measure); }
+details.more > summary { font-weight: 700; cursor: pointer; color: var(--accent); }
+details.more[open] > summary { margin-bottom: .5rem; }
+
+/* 年表 */
+.timeline { list-style: none; margin: 1.5rem 0; padding: 0 0 0 .25rem; }
+.timeline li { position: relative; margin: 0; padding: 0 0 1.25rem 1.5rem; border-left: 2px solid var(--rule); max-width: var(--measure); }
+.timeline li:last-child { border-left-color: transparent; }
+.timeline li::before { content: ""; position: absolute; left: -7px; top: .55em; width: 12px; height: 12px; border: 2px solid var(--accent); border-radius: 50%; background: var(--bg); }
+.timeline time { display: block; font-size: .8125rem; font-weight: 700; color: var(--accent); font-variant-numeric: tabular-nums; }
+
+/* 出典と末尾 */
+.sources { padding-left: 2em; font-size: .875rem; }
+.sources li { overflow-wrap: anywhere; }
+.sources li:target { background: var(--accent-soft); }
+.foot { grid-column: 1 / -1; padding-top: 1rem; border-top: 1px solid var(--rule); font-size: .8125rem; color: var(--ink-soft); }
+
+/* 印刷: 明るい配色のまま、目次とボタンを隠す */
+@media print {
+  body { font-size: 10.5pt; }
+  .page { display: block; max-width: none; padding: 0; }
+  .toc, .to-toc, .head-tools { display: none; }
+  main p, main li, main dl, .lead, .callout, figcaption, details.more { max-width: none; }
+  .table-wrap { overflow: visible; }
+  figure, table, .callout, .option, .summary { break-inside: avoid; }
+  h2, h3 { break-after: avoid; }
+  main > section { margin-bottom: 1.5rem; }
+  * { -webkit-print-color-adjust: exact; print-color-adjust: exact; }
+}
+</style>
+</head>
+<body>
+<div class="page">
+
+  <header class="page-head">
+    <p class="kicker">調査レポート(見本)</p>
+    <h1>(見本)出張ホテル3候補の比較</h1>
+    <p class="subtitle">会場まで1時間以内で、無料キャンセルができる3軒を、総額と仕事のしやすさで比べた見本です。</p>
+    <ul class="meta">
+      <li><b>基準日</b>2026-11-29</li>
+      <li><b>対象</b>2027-03-15〜03-18 の3泊</li>
+      <li><b>為替</b>1 EUR = ¥178(2026-11-29 時点、見本)</li>
+    </ul>
+    <div class="head-tools"><button type="button" class="theme-btn" id="theme-btn">暗い表示</button></div>
+  </header>
+
+  <nav class="toc" aria-label="目次">
+    <details id="toc" open>
+      <summary>目次</summary>
+      <ol id="toc-list"></ol>
+    </details>
+  </nav>
+
+  <main>
+    <section class="summary unnumbered" aria-labelledby="summary">
+      <h2 id="summary">結論</h2>
+      <ol>
+        <li>総額が最も安いのは<span class="sw c2" aria-hidden="true"></span>候補Bで、3泊 ¥64,500(見本)。</li>
+        <li>会場までの移動は3軒とも30分以内で、差は判断に影響しない。</li>
+        <li>仕事のしやすさは<span class="sw c1" aria-hidden="true"></span>候補Aが上。机の広さと回線の口コミがほかの2軒より良い。</li>
+      </ol>
+      <p class="note"><span class="tag tag-unk">未確認</span>候補Cの朝食代は公式サイトに記載がなく、総額に含めていません。</p>
+    </section>
+
+    <section>
+      <h2 id="criteria">判断の条件</h2>
+      <p class="lead">無料キャンセル可を必須にし、総額と仕事のしやすさの2つで比べました。</p>
+      <p>会場までの移動時間は1時間以内を条件にしました。3軒とも条件を満たすため、比較の項目からは外しています。総額は宿泊費、税、朝食代の合計です。</p>
+      <div class="callout callout-premise" role="note">
+        <p class="callout-label">前提</p>
+        <p>為替は 1 EUR = ¥178(2026-11-29 時点、見本)で換算しました。レートが5%動くと、総額の差は最大 ¥1,400 変わります。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="compare">候補の比較</h2>
+      <p class="lead">総額は候補Bが最も安く、仕事のしやすさは候補Aが上です。</p>
+
+      <div class="table-wrap">
+        <table>
+          <caption>3泊の総額と条件<small>税込、1 EUR = ¥178 で換算、2026-11-29 時点(見本の数値)</small></caption>
+          <thead>
+            <tr><th scope="col">候補</th><th scope="col" class="num">3泊の総額</th><th scope="col" class="num">最安との差</th><th scope="col" class="num">会場まで</th><th scope="col">キャンセル</th><th scope="col">朝食</th></tr>
+          </thead>
+          <tbody>
+            <tr><th scope="row" class="c1">候補A</th><td class="num">¥72,000</td><td class="num neg">+¥7,500</td><td class="num">15分</td><td>前日まで無料</td><td>込み</td></tr>
+            <tr><th scope="row" class="c2">候補B <span class="tag tag-best">最安</span></th><td class="num">¥64,500</td><td class="num">±¥0</td><td class="num">25分</td><td>3日前まで無料</td><td>込み</td></tr>
+            <tr><th scope="row" class="c3">候補C</th><td class="num">¥83,400</td><td class="num neg">+¥18,900</td><td class="num">10分</td><td>前日まで無料</td><td><span class="tag tag-unk">未確認</span></td></tr>
+          </tbody>
+        </table>
+        <p class="source">出典: 各ホテルの公式サイト <sup><a href="#src-1">[1]</a></sup></p>
+      </div>
+
+      <p>候補Cは朝食代を含めていないので、実際の差は表の値より大きくなります。</p>
+
+      <figure class="chart">
+        <!-- 横棒の長さ: ¥100,000 = 300 として計算。原点は0 -->
+        <svg viewBox="0 0 420 140" role="img" aria-labelledby="fig1-title">
+          <title id="fig1-title">3泊の総額。候補A ¥72,000、候補B ¥64,500、候補C ¥83,400</title>
+          <line class="axis" x1="70" y1="4" x2="70" y2="136"/>
+          <text class="label" x="62" y="32" text-anchor="end">候補A</text>
+          <rect class="bar c1" x="70" y="12" width="216" height="28" rx="2"/>
+          <text class="value" x="294" y="32">¥72,000</text>
+          <text class="label" x="62" y="76" text-anchor="end">候補B</text>
+          <rect class="bar c2" x="70" y="56" width="193.5" height="28" rx="2"/>
+          <text class="value" x="271.5" y="76">¥64,500(最安)</text>
+          <text class="label" x="62" y="120" text-anchor="end">候補C</text>
+          <rect class="bar c3" x="70" y="100" width="250.2" height="28" rx="2"/>
+          <text class="value" x="328.2" y="120">¥83,400</text>
+        </svg>
+        <figcaption><b>図1</b>3泊の総額(税込)。候補Bが最も安く、候補Cとは ¥18,900 の差があります。</figcaption>
+      </figure>
+
+      <div class="options">
+        <article class="option c1">
+          <h3><span class="sw" aria-hidden="true"></span>候補A</h3>
+          <dl>
+            <dt class="pro">長所</dt><dd>机が広く、回線の口コミが良い</dd>
+            <dt class="con">短所</dt><dd>候補Bより ¥7,500 高い</dd>
+          </dl>
+        </article>
+        <article class="option c2">
+          <h3><span class="sw" aria-hidden="true"></span>候補B <span class="tag tag-best">最安</span></h3>
+          <dl>
+            <dt class="pro">長所</dt><dd>3軒で最も安い</dd>
+            <dt class="con">短所</dt><dd>部屋が狭いという口コミが多い <span class="tag tag-est">推定</span></dd>
+          </dl>
+        </article>
+        <article class="option c3">
+          <h3><span class="sw" aria-hidden="true"></span>候補C</h3>
+          <dl>
+            <dt class="pro">長所</dt><dd>会場まで10分</dd>
+            <dt class="con">短所</dt><dd>最も高く、朝食代が不明</dd>
+          </dl>
+        </article>
+      </div>
+
+      <details class="more">
+        <summary>口コミの集計方法</summary>
+        <p>3つの予約サイトの口コミから、直近12か月の投稿を読み、机と回線に触れたものを数えました。</p>
+      </details>
+    </section>
+
+    <section>
+      <h2 id="caveats">前提と留保</h2>
+      <p class="lead">総額の順位は動きにくい一方、候補Cの朝食代だけは確かめられていません。</p>
+      <div class="callout callout-caveat" role="note">
+        <p class="callout-label">留保</p>
+        <p>候補Bの「部屋が狭い」は口コミからの推定で、部屋の広さの公式値は確かめていません。</p>
+      </div>
+      <div class="callout callout-unknown" role="note">
+        <p class="callout-label">未確認</p>
+        <ul>
+          <li>候補Cの朝食代(公式サイトに記載なし)</li>
+        </ul>
+      </div>
+      <div class="callout callout-proposal" role="note">
+        <p class="callout-label">提案(未決定)</p>
+        <p>総額を優先するなら候補B、仕事のしやすさを優先するなら候補Aです。</p>
+      </div>
+    </section>
+
+    <section>
+      <h2 id="watch">見直しのきっかけ</h2>
+      <p class="lead">為替と、候補Bのキャンセル期限の2つを見ておけば足ります。</p>
+      <div class="callout callout-watch" role="note">
+        <p class="callout-label">監視点</p>
+        <ul>
+          <li>1 EUR が ¥187 を超えたら、総額を計算し直す</li>
+          <li>候補Bを予約するなら、無料キャンセルの期限は 2027-03-12</li>
+        </ul>
+      </div>
+      <ol class="timeline">
+        <li><time datetime="2026-12-15">2026-12-15</time>予約する候補を決める</li>
+        <li><time datetime="2027-03-12">2027-03-12</time>候補Bの無料キャンセル期限</li>
+        <li><time datetime="2027-03-15">2027-03-15</time>チェックイン</li>
+      </ol>
+    </section>
+
+    <section class="unnumbered">
+      <h2 id="sources">出典</h2>
+      <ol class="sources">
+        <li id="src-1">(見本)各ホテルの公式サイトの料金ページ https://example.com/(閲覧 2026-11-29)</li>
+      </ol>
+    </section>
+  </main>
+
+  <footer class="foot">作成 2026-11-29</footer>
+</div>
+
+<a class="to-toc" href="#toc" id="to-toc">目次</a>
+
+<script>
+(function () {
+  var root = document.documentElement;
+
+  // 表示の明暗: 端末の設定に従い、ボタンで切り替えたら覚えておく
+  try { var saved = localStorage.getItem('report-theme'); if (saved) root.dataset.theme = saved; } catch (e) {}
+  var btn = document.getElementById('theme-btn');
+  function isDark() {
+    if (root.dataset.theme) return root.dataset.theme === 'dark';
+    return matchMedia('(prefers-color-scheme: dark)').matches;
+  }
+  function setLabel() { if (btn) btn.textContent = isDark() ? '明るい表示' : '暗い表示'; }
+  if (btn) btn.addEventListener('click', function () {
+    root.dataset.theme = isDark() ? 'light' : 'dark';
+    try { localStorage.setItem('report-theme', root.dataset.theme); } catch (e) {}
+    setLabel();
+  });
+  setLabel();
+  var darkMq = matchMedia('(prefers-color-scheme: dark)');
+  if (darkMq.addEventListener) darkMq.addEventListener('change', setLabel);
+
+  // 横にはみ出す表には「横にスクロールできます」を出す
+  var wraps = Array.prototype.slice.call(document.querySelectorAll('.table-wrap'));
+  wraps.forEach(function (w) {
+    var hint = document.createElement('p');
+    hint.className = 'scroll-hint';
+    hint.textContent = '表は横にスクロールできます →';
+    w.insertBefore(hint, w.firstChild);
+  });
+  function markScrollable() {
+    wraps.forEach(function (w) {
+      var t = w.querySelector('table');
+      w.classList.toggle('scrollable', !!t && t.scrollWidth > w.clientWidth + 1);
+    });
+  }
+  markScrollable();
+  addEventListener('resize', markScrollable);
+
+  // 目次と節番号: main の h2[id] から作る。2節以下なら目次を出さない
+  var heads = Array.prototype.slice.call(document.querySelectorAll('main h2[id]'));
+  var list = document.getElementById('toc-list');
+  var nav = document.querySelector('.toc');
+  var det = document.getElementById('toc');
+  var toToc = document.getElementById('to-toc');
+  var links = {};
+  var n = 0;
+  heads.forEach(function (h) {
+    var sec = h.closest('section');
+    var numbered = !(sec && sec.classList.contains('unnumbered'));
+    var label = h.dataset.toc || h.textContent.trim();
+    if (numbered) {
+      n += 1;
+      var badge = document.createElement('span');
+      badge.className = 'sec-no';
+      badge.textContent = n;
+      h.insertBefore(badge, h.firstChild);
+    }
+    var li = document.createElement('li');
+    var a = document.createElement('a');
+    a.href = '#' + h.id;
+    var no = document.createElement('span');
+    no.className = 'toc-no' + (numbered ? '' : ' blank');
+    no.textContent = numbered ? n : '';
+    var text = document.createElement('span');
+    text.textContent = label;
+    a.appendChild(no); a.appendChild(text);
+    li.appendChild(a);
+    list.appendChild(li);
+    links[h.id] = a;
+  });
+  if (heads.length < 3) {
+    nav.hidden = true; toToc.hidden = true;
+    document.querySelector('.page').classList.add('no-toc');
+    return;
+  }
+  // スマホでは最初は開いておき、項目を押したら閉じる
+  var wide = matchMedia('(min-width: 1100px)');
+  function syncToc() { if (wide.matches) det.open = true; }
+  syncToc();
+  if (wide.addEventListener) wide.addEventListener('change', syncToc);
+  list.addEventListener('click', function (e) { if (!wide.matches && e.target.closest('a')) det.open = false; });
+  toToc.addEventListener('click', function () { det.open = true; });
+
+  // 今読んでいる節を目次で示す
+  if ('IntersectionObserver' in window) {
+    var io = new IntersectionObserver(function (entries) {
+      entries.forEach(function (en) {
+        if (!en.isIntersecting) return;
+        Object.keys(links).forEach(function (k) { links[k].removeAttribute('aria-current'); });
+        if (links[en.target.id]) links[en.target.id].setAttribute('aria-current', 'true');
+      });
+    }, { rootMargin: '0px 0px -70% 0px' });
+    heads.forEach(function (h) { io.observe(h); });
+  }
+
+  // 印刷するときは折りたたみを開く
+  addEventListener('beforeprint', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.dataset.wasOpen = d.open ? '1' : ''; d.open = true; });
+  });
+  addEventListener('afterprint', function () {
+    document.querySelectorAll('details').forEach(function (d) { d.open = d.dataset.wasOpen === '1'; });
+    syncToc();
+  });
+})();
+</script>
+</body>
+</html>

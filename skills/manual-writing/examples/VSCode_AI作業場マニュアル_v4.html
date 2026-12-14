@@ -1,0 +1,1520 @@
+<!doctype html>
+<html lang="ja">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>VS Code 導入・活用マニュアル：AI作業場として使う</title>
+  <style>
+    :root {
+      --bg: #f6f8fb;
+      --paper: #ffffff;
+      --ink: #1f2937;
+      --muted: #6b7280;
+      --line: #d9e1ec;
+      --accent: #2563eb;
+      --accent2: #0f766e;
+      --warn: #b45309;
+      --danger: #b91c1c;
+      --code: #0f172a;
+      --soft: #eef4ff;
+      --soft2: #ecfdf5;
+      --softwarn: #fff7ed;
+    }
+    * { box-sizing: border-box; }
+    body {
+      margin: 0;
+      background: var(--bg);
+      color: var(--ink);
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", "Noto Sans JP", "Hiragino Sans", Meiryo, sans-serif;
+      line-height: 1.75;
+      font-size: 16px;
+    }
+    .wrap {
+      max-width: 1120px;
+      margin: 0 auto;
+      padding: 32px 20px 56px;
+    }
+    header {
+      background: linear-gradient(135deg, #1d4ed8, #0f766e);
+      color: white;
+      padding: 34px 36px;
+      border-radius: 22px;
+      box-shadow: 0 16px 40px rgba(15, 23, 42, .16);
+      margin-bottom: 24px;
+    }
+    header h1 {
+      margin: 0 0 10px;
+      font-size: 30px;
+      letter-spacing: .02em;
+      line-height: 1.35;
+    }
+    header p {
+      margin: 0;
+      opacity: .92;
+      font-size: 16px;
+    }
+    .meta {
+      margin-top: 16px;
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+    }
+    .pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      border-radius: 999px;
+      padding: 4px 11px;
+      background: rgba(255,255,255,.16);
+      color: white;
+      font-size: 13px;
+      border: 1px solid rgba(255,255,255,.22);
+    }
+    .grid {
+      display: grid;
+      grid-template-columns: 280px 1fr;
+      gap: 22px;
+      align-items: start;
+    }
+    nav {
+      position: sticky;
+      top: 16px;
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 18px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, .06);
+    }
+    nav h2 {
+      margin: 0 0 10px;
+      font-size: 16px;
+    }
+    nav a {
+      display: block;
+      color: #334155;
+      text-decoration: none;
+      padding: 7px 0;
+      border-bottom: 1px dashed #e5e7eb;
+      font-size: 14px;
+    }
+    nav a:hover { color: var(--accent); }
+    main {
+      display: grid;
+      gap: 18px;
+    }
+    section {
+      background: var(--paper);
+      border: 1px solid var(--line);
+      border-radius: 18px;
+      padding: 24px 26px;
+      box-shadow: 0 8px 22px rgba(15, 23, 42, .05);
+    }
+    h2 {
+      margin: 0 0 14px;
+      font-size: 23px;
+      line-height: 1.4;
+      border-left: 5px solid var(--accent);
+      padding-left: 12px;
+    }
+    h3 {
+      margin: 22px 0 8px;
+      font-size: 18px;
+      color: #0f172a;
+    }
+    p { margin: 8px 0 12px; }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin: 14px 0;
+      overflow: hidden;
+      border-radius: 12px;
+      font-size: 14px;
+    }
+    th, td {
+      border: 1px solid #e5e7eb;
+      padding: 10px 12px;
+      vertical-align: top;
+    }
+    th {
+      background: #f1f5f9;
+      text-align: left;
+      font-weight: 700;
+    }
+    tr:nth-child(even) td { background: #fafafa; }
+    code, pre {
+      font-family: ui-monospace, SFMono-Regular, Menlo, Consolas, "Liberation Mono", monospace;
+    }
+    pre {
+      background: var(--code);
+      color: #e5e7eb;
+      padding: 14px 16px;
+      border-radius: 14px;
+      overflow-x: auto;
+      font-size: 13px;
+      line-height: 1.55;
+    }
+    code {
+      background: #eef2ff;
+      color: #1e3a8a;
+      padding: 2px 5px;
+      border-radius: 6px;
+      font-size: .94em;
+    }
+    pre code {
+      background: transparent;
+      color: inherit;
+      padding: 0;
+    }
+    ul, ol { padding-left: 1.3em; }
+    li { margin: 4px 0; }
+    .note, .ok, .warn, .danger {
+      border-radius: 14px;
+      padding: 13px 15px;
+      margin: 14px 0;
+      border: 1px solid;
+    }
+    .note { background: var(--soft); border-color: #bfdbfe; }
+    .ok { background: var(--soft2); border-color: #bbf7d0; }
+    .warn { background: var(--softwarn); border-color: #fed7aa; }
+    .danger { background: #fef2f2; border-color: #fecaca; }
+    .label {
+      font-weight: 700;
+      display: inline-block;
+      margin-right: 6px;
+    }
+    .flow {
+      display: grid;
+      gap: 10px;
+      margin: 14px 0;
+    }
+    .step {
+      padding: 12px 14px;
+      border-radius: 14px;
+      border: 1px solid #cbd5e1;
+      background: #f8fafc;
+    }
+    .step b { color: var(--accent); }
+    .kbd {
+      display: inline-block;
+      border: 1px solid #cbd5e1;
+      border-bottom-width: 2px;
+      border-radius: 6px;
+      padding: 1px 6px;
+      background: #fff;
+      font-size: .9em;
+    }
+    .two {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 14px;
+    }
+    .card {
+      border: 1px solid #e5e7eb;
+      border-radius: 14px;
+      padding: 14px;
+      background: #fbfdff;
+    }
+    footer {
+      margin-top: 22px;
+      color: var(--muted);
+      font-size: 13px;
+      text-align: center;
+    }
+    @media (max-width: 900px) {
+      .grid { grid-template-columns: 1fr; }
+      nav { position: static; }
+      .two { grid-template-columns: 1fr; }
+      header { padding: 26px 22px; }
+    }
+    @media print {
+      body { background: white; }
+      nav { display: none; }
+      .grid { display: block; }
+      section, header { box-shadow: none; break-inside: avoid; }
+      a { color: inherit; }
+    }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <header>
+      <h1>VS Code 導入・活用マニュアル<br>AI作業場として使う</h1>
+      <p>目的：追加サブスクを増やさず、Cline / Codex / Claude Code / ChatGPTアプリを役割分担して、調査・文書・HTML・コード作業を安定運用する。</p>
+      <div class="meta">
+        <span class="pill">版：2026-06-30</span>
+        <span class="pill">対象：Windows中心</span>
+        <span class="pill">方針：Cline中心・Copilot追加なし</span>
+        <span class="pill">用途：調査メモ / JSON / HTML / Python / MCP</span>
+      </div>
+    </header>
+
+    <div class="grid">
+      <nav>
+        <h2>目次</h2>
+        <a href="#answer">1. ChatGPTアプリでやるのは違う？</a>
+        <a href="#concept">2. VS Codeの位置づけ</a>
+        <a href="#install">3. 導入手順</a>
+        <a href="#extensions">4. 入れる拡張機能</a>
+        <a href="#folder">5. フォルダ構成</a>
+        <a href="#roles">6. AIツールの役割分担</a>
+        <a href="#model-use">7. Claude / Gemini / ChatGPTの使い分け</a>
+        <a href="#workflow">8. 日常ワークフロー</a>
+        <a href="#cline">9. Clineの使い方</a>
+        <a href="#cline-tips">10. Clineの便利な使い方</a>
+        <a href="#mcp">11. X MCP read-only</a>
+        <a href="#gas-drive">12. Google Drive / GASで家族用HTML公開</a>
+        <a href="#business-trip">13. 出張計画・旅程比較で使う</a>
+        <a href="#md-docs">14. AI文書はMarkdownで作る</a>
+        <a href="#chatgpt">15. ChatGPTアプリとの使い分け</a>
+        <a href="#prompts">16. プロンプト集</a>
+        <a href="#security">17. 安全運用</a>
+        <a href="#roadmap">18. 30日ロードマップ</a>
+      </nav>
+
+      <main>
+        <section id="answer">
+          <h2>1. ChatGPTアプリで使うのは違う？</h2>
+          <div class="ok">
+            <span class="label">結論：</span>
+            <b>ChatGPTアプリは「相談・設計・レビュー」に向く。VS Codeは「ファイルを扱う実作業」に向く。</b>
+          </div>
+          <p>ChatGPTアプリだけでも、方針検討・表の比較・文章案・コード断片の相談はできます。ただし、ローカルの複数ファイルを継続的に編集し、JSON/CSV/HTML/Pythonを残していく作業は、VS Codeのほうが圧倒的に管理しやすいです。</p>
+          <table>
+            <tr><th>作業</th><th>ChatGPTアプリ</th><th>VS Code</th></tr>
+            <tr><td>方針相談・選択肢比較</td><td>◎</td><td>△</td></tr>
+            <tr><td>出張・展示会の粗い検討</td><td>◎</td><td>○</td></tr>
+            <tr><td>調査メモを蓄積</td><td>△</td><td>◎</td></tr>
+            <tr><td>JSON/CSV/HTML/Pythonを管理</td><td>△</td><td>◎</td></tr>
+            <tr><td>複数ファイル編集</td><td>△</td><td>◎</td></tr>
+            <tr><td>Cline / MCP / ローカル作業</td><td>×</td><td>◎</td></tr>
+            <tr><td>最終レビュー・判断</td><td>◎</td><td>○</td></tr>
+          </table>
+          <p>したがって、使い分けは次の形がよいです。</p>
+          <pre><code>ChatGPTアプリ
+  = 相談、方針、レビュー、比較、言語化
+
+VS Code
+  = 作業場、ファイル管理、Cline、MCP、HTML/JSON/Python生成</code></pre>
+        </section>
+
+        <section id="concept">
+          <h2>2. VS Codeの位置づけ</h2>
+          <p>VS Codeを「コードを書くためだけの道具」と見ると重く感じます。今回の目的では、次のように捉えます。</p>
+          <div class="note">
+            <span class="label">VS Code = AI作業場。</span>
+            Clineに作業させる場所、調査メモを残す場所、HTML/JSON/Markdown/Pythonを保管する場所。
+          </div>
+          <div class="flow">
+            <div class="step"><b>1.</b> ChatGPTアプリで方針を決める</div>
+            <div class="step"><b>2.</b> VS Codeにメモ・データ・プロンプトを置く</div>
+            <div class="step"><b>3.</b> Cline / Codex / Claude Codeに作業させる</div>
+            <div class="step"><b>4.</b> 出力をHTML/Markdown/JSONとして残す</div>
+            <div class="step"><b>5.</b> ChatGPTアプリでレビュー・判断する</div>
+          </div>
+        </section>
+
+        <section id="install">
+          <h2>3. 導入手順</h2>
+          <h3>3.1 VS Codeを入れる</h3>
+          <ol>
+            <li>Visual Studio Code公式サイトからWindows版をインストールする。</li>
+            <li>インストール時に「Add to PATH」「Open with Code」を有効化しておくと便利。</li>
+            <li>起動後、まず作業用フォルダを開く。</li>
+          </ol>
+
+          <h3>3.2 最初に作る作業フォルダ</h3>
+          <p>例として、以下を作ります。</p>
+          <pre><code>C:\work\ai-research\</code></pre>
+          <p>VS Codeで <span class="kbd">File</span> → <span class="kbd">Open Folder...</span> からこのフォルダを開きます。</p>
+
+          <h3>3.3 ターミナル確認</h3>
+          <p>VS Code内で <span class="kbd">Ctrl</span> + <span class="kbd">Shift</span> + <span class="kbd">`</span> を押すとターミナルが開きます。PythonやNodeを使う場合はここで確認します。</p>
+          <pre><code>python --version
+node --version
+npm --version</code></pre>
+        </section>
+
+        <section id="extensions">
+          <h2>4. 入れる拡張機能</h2>
+          <p>追加サブスクを増やさない方針なので、GitHub Copilotは必須にしません。</p>
+          <table>
+            <tr><th>拡張機能</th><th>優先度</th><th>用途</th><th>メモ</th></tr>
+            <tr><td>Cline</td><td>必須</td><td>AI作業エージェント</td><td>調査、編集、ファイル生成、MCP連携</td></tr>
+            <tr><td>Python</td><td>必須</td><td>Python実行・編集</td><td>CSV/JSON/HTML生成に使う</td></tr>
+            <tr><td>Japanese Language Pack</td><td>任意</td><td>日本語UI</td><td>英語UIで問題なければ不要</td></tr>
+            <tr><td>Markdown Preview Enhanced</td><td>任意</td><td>Markdown表示強化</td><td>標準Previewでも可</td></tr>
+            <tr><td>Live Server</td><td>任意</td><td>HTML確認</td><td>導入するなら信頼できるワークスペースのみ</td></tr>
+            <tr><td>GitLens</td><td>後で</td><td>Git履歴確認</td><td>慣れてからでよい</td></tr>
+          </table>
+          <div class="warn">
+            <span class="label">注意：</span>
+            拡張機能は便利ですが、入れすぎると不安定化・情報漏えいリスクが増えます。最初はCline、Python、Markdownまわりだけで十分です。
+          </div>
+        </section>
+
+        <section id="folder">
+          <h2>5. フォルダ構成</h2>
+          <p>最初はこの構成で固定すると、Clineへの指示がしやすくなります。</p>
+          <pre><code>ai-research/
+├─ notes/
+│  ├─ x_mcp_research.md
+│  ├─ physical_ai.md
+│  ├─ travel_events.md
+│  └─ card_strategy.md
+├─ data/
+│  ├─ raw/
+│  └─ processed/
+├─ reports/
+│  ├─ markdown/
+│  └─ html/
+├─ scripts/
+│  ├─ convert_json_to_html.py
+│  └─ clean_csv.py
+├─ prompts/
+│  ├─ x_research_prompt.md
+│  ├─ hotel_eval_prompt.md
+│  └─ html_report_prompt.md
+└─ README.md</code></pre>
+
+          <table>
+            <tr><th>フォルダ</th><th>役割</th><th>置くもの</th></tr>
+            <tr><td>notes</td><td>思考・調査メモ</td><td>Markdown</td></tr>
+            <tr><td>data/raw</td><td>生データ</td><td>貼り付けJSON、CSV、X検索結果</td></tr>
+            <tr><td>data/processed</td><td>整理済みデータ</td><td>正規化済みJSON/CSV</td></tr>
+            <tr><td>reports/markdown</td><td>文章レポート</td><td>Markdown</td></tr>
+            <tr><td>reports/html</td><td>見える化成果物</td><td>HTML</td></tr>
+            <tr><td>scripts</td><td>処理スクリプト</td><td>Pythonなど</td></tr>
+            <tr><td>prompts</td><td>再利用プロンプト</td><td>作業指示テンプレ</td></tr>
+          </table>
+        </section>
+
+        <section id="roles">
+          <h2>6. AIツールの役割分担</h2>
+          <table>
+            <tr><th>ツール</th><th>役割</th><th>向く作業</th><th>注意</th></tr>
+            <tr><td>ChatGPTアプリ</td><td>相談役・レビュー役</td><td>方針整理、比較、判断、文章レビュー</td><td>ローカルファイル作業には弱い</td></tr>
+            <tr><td>Cline</td><td>VS Code内の作業者</td><td>複数ファイル編集、HTML生成、MCP、ローカル作業</td><td>APIキー利用時は別課金に注意</td></tr>
+            <tr><td>Claude Code</td><td>コード作業</td><td>実装、修正、リファクタ、テスト</td><td>契約/利用枠を確認</td></tr>
+            <tr><td>Codex</td><td>コード作業</td><td>実装、検証、VS Code連携</td><td>ChatGPT契約で使える範囲を優先</td></tr>
+            <tr><td>Gemini</td><td>長文・Google系</td><td>長文資料、Drive系、Google連携</td><td>Clineから使うとAPI課金になり得る</td></tr>
+            <tr><td>GitHub Copilot</td><td>補完</td><td>書きながらの補完</td><td>今回は追加しない</td></tr>
+          </table>
+          <div class="ok">
+            <span class="label">基本方針：</span>
+            Copilotを増やさない。VS CodeではClineを作業者、Codex/Claude Codeをコード作業用として使う。
+          </div>
+        </section>
+
+
+        <section id="model-use">
+          <h2>7. Claude / Gemini / ChatGPTの使い分け</h2>
+          <div class="ok">
+            <span class="label">基本方針：</span>
+            追加サブスクを増やさず、既に契約している ChatGPT / Claude / Gemini を「入口」と「用途」で分ける。ClineからAPIで使う場合は別課金になり得るため、常用前提にしない。
+          </div>
+
+          <h3>7.1 ざっくり役割</h3>
+          <table>
+            <tr><th>ツール</th><th>主な役割</th><th>向く作業</th><th>避けたい使い方</th></tr>
+            <tr><td>ChatGPTアプリ</td><td>相談・判断・整理</td><td>方針検討、比較表、出張判断、英語学習、レビュー</td><td>複数ローカルファイルの継続編集</td></tr>
+            <tr><td>Claude</td><td>長文・構成・文章品質</td><td>長い資料の読解、Markdown原稿、社内文書、構成の磨き込み</td><td>軽い一問一答を全部Claudeに寄せる</td></tr>
+            <tr><td>Gemini</td><td>Google系・長文資料・Drive連携</td><td>Google Drive資料、Google Workspace、長い資料の横断、GAS周辺</td><td>ローカル複数ファイル編集の主担当化</td></tr>
+            <tr><td>Cline</td><td>VS Code内の作業者</td><td>ファイル生成、HTML/JSON/Markdown整理、MCP、ローカル編集</td><td>API料金を意識せず常用</td></tr>
+            <tr><td>Codex / Claude Code</td><td>コード実装</td><td>Python、HTML生成、ツール化、リファクタ、テスト</td><td>単なる相談や資料レビュー</td></tr>
+          </table>
+
+          <h3>7.2 判断早見表</h3>
+          <table>
+            <tr><th>やりたいこと</th><th>第一候補</th><th>第二候補</th><th>理由</th></tr>
+            <tr><td>出張計画の相談</td><td>ChatGPTアプリ</td><td>Claude</td><td>条件整理と意思決定が中心</td></tr>
+            <tr><td>出張候補をHTML化</td><td>VS Code + Cline</td><td>Codex</td><td>ファイル生成・表・HTMLが中心</td></tr>
+            <tr><td>長い社内資料を整える</td><td>Claude</td><td>ChatGPTアプリ</td><td>長文の構成・文体調整に向く</td></tr>
+            <tr><td>Google Drive資料を使う</td><td>Gemini</td><td>ChatGPTアプリ</td><td>Google系の文脈で扱いやすい</td></tr>
+            <tr><td>GAS / Drive連携HTML</td><td>Gemini + VS Code</td><td>Cline / Codex</td><td>Google系の知識とローカル編集の組み合わせ</td></tr>
+            <tr><td>Pythonスクリプト作成</td><td>Codex / Claude Code</td><td>Cline</td><td>実装・検証・修正が中心</td></tr>
+            <tr><td>Markdown資料の初稿</td><td>Claude</td><td>ChatGPTアプリ</td><td>構成と文章の品質を出しやすい</td></tr>
+            <tr><td>Markdown資料のファイル化</td><td>VS Code + Cline</td><td>Codex</td><td>保存・分割・版管理が必要</td></tr>
+            <tr><td>英語の文構造確認</td><td>ChatGPTアプリ</td><td>Claude</td><td>短い一問一答に向く</td></tr>
+            <tr><td>大量資料の要約</td><td>Claude / Gemini</td><td>ChatGPTアプリ</td><td>資料の場所と長さで選ぶ</td></tr>
+          </table>
+
+          <h3>7.3 ChatGPTが向く場面</h3>
+          <ul>
+            <li>「これでいい？」という判断相談</li>
+            <li>出張・カード・展示会・学会の比較</li>
+            <li>会話しながら条件を詰める</li>
+            <li>英語の文構造・訳・ニュアンス確認</li>
+            <li>VS CodeやClineで作った成果物のレビュー</li>
+          </ul>
+          <pre><code>使い方：
+ChatGPTで方向性を決める
+→ 必要ならMarkdown化
+→ VS Codeに保存
+→ ClineでHTML/JSON/レポート化</code></pre>
+
+          <h3>7.4 Claudeが向く場面</h3>
+          <ul>
+            <li>長めのMarkdown資料を作る</li>
+            <li>社内向け文書の構成を整える</li>
+            <li>冗長なメモを読みやすい文書にする</li>
+            <li>技術調査の原稿を論理的に組み直す</li>
+            <li>資料のトーンや説得力を改善する</li>
+          </ul>
+          <pre><code>Claudeに向く依頼：
+この調査メモを、社内共有用のMarkdown資料にしてください。
+結論ファーストで、章構成、比較表、未確定事項、次アクションを含めてください。</code></pre>
+
+          <div class="note">
+            <span class="label">運用：</span>
+            Claudeは「文章の初稿・構成・長文整理」に使う。完成物はVS Codeの <code>docs/</code> や <code>reports/markdown/</code> に保存する。
+          </div>
+
+          <h3>7.5 Geminiが向く場面</h3>
+          <ul>
+            <li>Google Driveにある資料を扱う</li>
+            <li>Google Docs / Sheets / Slides / Gmail / Calendar などGoogle系の文脈がある</li>
+            <li>GAS、Drive公開、家族用HTML、Google Sheetデータ連携を考える</li>
+            <li>長い資料や複数資料を横断して確認する</li>
+          </ul>
+          <pre><code>Geminiに向く依頼：
+Google Drive上の関連資料を踏まえて、
+家族用GAS HTMLに載せるべき情報と、載せないほうがよい情報を分けてください。</code></pre>
+
+          <div class="note">
+            <span class="label">運用：</span>
+            Geminiは「Google側の資料・データ・GAS構想」に使う。実際のCode.gsやHTMLの継続管理はVS Code側に寄せる。
+          </div>
+
+          <h3>7.6 ClineからClaude/Geminiを使うときの注意</h3>
+          <div class="warn">
+            <span class="label">注意：</span>
+            ClaudeやGeminiのWeb/月額契約と、ClineにAPIキーを入れて使う利用は基本的に別物として考える。Cline経由ではAPI課金になる可能性があるため、使う作業を限定する。
+          </div>
+          <table>
+            <tr><th>使い方</th><th>課金の考え方</th><th>おすすめ度</th></tr>
+            <tr><td>Claudeアプリ/Webで資料整理</td><td>月額契約の範囲</td><td>高い</td></tr>
+            <tr><td>Geminiアプリ/WebでDrive資料整理</td><td>契約・Google側の範囲</td><td>高い</td></tr>
+            <tr><td>ChatGPTアプリで相談</td><td>ChatGPT契約の範囲</td><td>高い</td></tr>
+            <tr><td>ClineにAnthropic APIキーを入れて常用</td><td>API従量課金になり得る</td><td>注意</td></tr>
+            <tr><td>ClineにGemini APIキーを入れて常用</td><td>API従量課金になり得る</td><td>注意</td></tr>
+            <tr><td>ClineにOpenAI APIキーを入れて常用</td><td>API従量課金になり得る</td><td>注意</td></tr>
+          </table>
+
+          <h3>7.7 実務フロー別のおすすめ</h3>
+
+          <h4>技術調査レポート</h4>
+          <pre><code>ChatGPTアプリ
+  = 調査観点と判断軸を決める
+
+Claude
+  = Markdown初稿を作る
+
+VS Code + Cline
+  = mdを保存、表を整形、HTML化
+
+ChatGPTアプリ
+  = 最終判断・レビュー</code></pre>
+
+          <h4>Google Drive / GAS家族用HTML</h4>
+          <pre><code>Gemini
+  = Google Drive / Sheet / GASの構想整理
+
+VS Code + Cline
+  = Code.gs / index.html / CSS を作る
+
+ChatGPTアプリ
+  = 公開情報の安全性レビュー
+
+GAS
+  = Webアプリとして公開</code></pre>
+
+          <h4>出張計画</h4>
+          <pre><code>ChatGPTアプリ
+  = 条件整理、案比較、判断
+
+VS Code + Cline
+  = trips/xxx/conditions.md、候補データ、HTML比較表
+
+Claude
+  = 社内共有用のMarkdown原稿
+
+GAS
+  = 家族共有用HTML</code></pre>
+
+          <h4>コード・ツール開発</h4>
+          <pre><code>ChatGPTアプリ
+  = 要件整理
+
+Codex / Claude Code
+  = 実装、修正、テスト
+
+VS Code + Cline
+  = ファイル整理、README、HTML/JSON入出力
+
+Claude
+  = READMEや設計メモの文章整備</code></pre>
+
+          <h3>7.8 使い分けの結論</h3>
+          <pre><code>ChatGPT
+  = 判断と相談のハブ
+
+Claude
+  = 長文・資料・Markdown原稿
+
+Gemini
+  = Google Drive / GAS / Workspace系
+
+VS Code + Cline
+  = ファイル作業・HTML化・MCP・整理
+
+Codex / Claude Code
+  = コード実装</code></pre>
+
+          <div class="ok">
+            <span class="label">運用ルール：</span>
+            「会話で考えるもの」はChatGPT。「長文原稿」はClaude。「Googleにあるもの」はGemini。「ファイルに残すもの」はVS Code。「コードとして動かすもの」はCodex / Claude Code。
+          </div>
+        </section>
+
+        <section id="workflow">
+          <h2>8. 日常ワークフロー</h2>
+
+          <h3>7.1 調査レポート作成</h3>
+          <div class="flow">
+            <div class="step"><b>Step 1:</b> ChatGPTアプリで調査観点を決める。</div>
+            <div class="step"><b>Step 2:</b> VS Codeの <code>notes/xxx.md</code> に観点を保存。</div>
+            <div class="step"><b>Step 3:</b> Clineに「このメモを読んで、調査プロンプトを作って」と依頼。</div>
+            <div class="step"><b>Step 4:</b> X MCP / Web / 手元データから情報を取得。</div>
+            <div class="step"><b>Step 5:</b> <code>data/raw</code> に保存。</div>
+            <div class="step"><b>Step 6:</b> ClineでJSON/CSVに整理。</div>
+            <div class="step"><b>Step 7:</b> <code>reports/html</code> にHTMLレポートを生成。</div>
+          </div>
+
+          <h3>7.2 ホテル・出張比較</h3>
+          <pre><code>data/raw/hotels_paste.txt
+  ↓ Clineで抽出
+data/processed/hotels_normalized.json
+  ↓ Python/Clineでスコアリング
+reports/html/hotel_comparison.html</code></pre>
+
+          <h3>7.3 英語学習メモ</h3>
+          <pre><code>notes/english/
+├─ grammar_that_clause.md
+├─ rems_errors.md
+└─ phrase_stock.md</code></pre>
+          <p>ChatGPTアプリで文構造を確認し、VS Codeには再利用できる形で残します。</p>
+        </section>
+
+        <section id="cline">
+          <h2>9. Clineの使い方</h2>
+          <h3>8.1 基本</h3>
+          <p>Clineは、VS Code内でファイルを読んで、編集して、コマンドを実行できる作業エージェントです。ファイル変更はdiffで確認できるため、作業結果を見ながら採否を決められます。</p>
+
+          <h3>8.2 依頼の型</h3>
+          <pre><code>目的：
+入力ファイル：
+出力ファイル：
+制約：
+不明点の扱い：
+やってはいけないこと：</code></pre>
+
+          <h3>8.3 良い依頼例</h3>
+          <pre><code>notes/x_mcp_research.md を読んで、
+Physical AI調査用のプロンプトを prompts/x_research_prompt.md に作成してください。
+
+制約：
+- 自動投稿は禁止
+- Xは読むだけ
+- 事実、主張、宣伝を分ける
+- 不明な投稿者属性は不明と書く</code></pre>
+
+          <h3>8.4 悪い依頼例</h3>
+          <pre><code>いい感じに調べてまとめて</code></pre>
+          <p>これだと、何を入力にし、どこへ出力するかが不明です。Clineではファイル名・出力先・制約を明示します。</p>
+        </section>
+
+
+        <section id="cline-tips">
+          <h2>10. Clineの便利な使い方</h2>
+          <p>Clineは「チャットで質問する道具」ではなく、<b>VS Code内でファイルを読ませ、編集させ、成果物を残す作業者</b>として使うと便利です。Cline公式でも、ファイル読み書き、ターミナル実行、ブラウザ利用、MCPツール利用ができるAIエージェントとして位置づけられています。</p>
+
+          <h3>9.1 一番便利な型：メモ → データ → レポート</h3>
+          <p>毎回チャットに長文を書くのではなく、まずMarkdownに要件を書き、それをClineに読ませます。</p>
+          <pre><code>notes/physical_ai.md
+  ↓
+Clineに読ませる
+  ↓
+data/raw/ に生データ保存
+  ↓
+data/processed/ に整理済みJSON/CSV保存
+  ↓
+reports/html/ にHTMLレポート生成</code></pre>
+
+          <div class="ok">
+            <span class="label">便利ポイント：</span>
+            作業結果がチャットに埋もれず、ファイルとして残る。次回も同じフォルダを読ませれば続きから作業できる。
+          </div>
+
+          <h3>9.2 依頼は「入力・出力・制約」で固定する</h3>
+          <p>Clineへの依頼は、このテンプレにすると失敗が減ります。</p>
+          <pre><code>目的：
+入力：
+出力：
+制約：
+確認してほしいこと：
+やってはいけないこと：</code></pre>
+
+          <p>例：</p>
+          <pre><code>目的：
+Physical AI関連のX調査結果を社内共有用に整理する。
+
+入力：
+data/raw/x_physical_ai_posts.json
+
+出力：
+reports/html/physical_ai_x_report.html
+reports/markdown/physical_ai_x_summary.md
+
+制約：
+- 事実、主張、宣伝を分ける
+- 不明な企業属性は unknown
+- 推定は estimated と書く
+- 自動投稿、返信、DM操作は禁止
+
+確認してほしいこと：
+- 自社の事業に関係する企業
+- 展示会・学会・デモの有無
+- 技術テーマの分類
+
+やってはいけないこと：
+- 根拠のない断定
+- 既存ファイルの無断上書き
+- APIキーの表示</code></pre>
+
+          <h3>9.3 「Planだけ先に出して」で暴走を止める</h3>
+          <p>いきなり編集させる前に、まず作業計画だけ出させます。</p>
+          <pre><code>まず作業計画だけ出してください。
+まだファイル編集やコマンド実行はしないでください。
+計画には、読むファイル、作るファイル、変更するファイル、確認ポイントを含めてください。</code></pre>
+          <p>この一手で、想定外のファイル作成・削除・大きな修正を防ぎやすくなります。</p>
+
+          <h3>9.4 Checkpoints / 差分確認を前提にする</h3>
+          <p>重要ファイルを扱うときは、必ず差分確認前提にします。</p>
+          <pre><code>既存ファイルを変更する前に、変更予定の要約を出してください。
+変更後はdiffを確認できる形にしてください。
+重要ファイルは backup/ にコピーしてから編集してください。</code></pre>
+
+          <h3>9.5 Auto Approveは最小限</h3>
+          <p>Clineには承認を自動化する機能がありますが、最初は限定的に使います。おすすめは次の考え方です。</p>
+          <table>
+            <tr><th>操作</th><th>Auto Approve</th><th>理由</th></tr>
+            <tr><td>プロジェクト内ファイルの読み取り</td><td>○</td><td>効率化効果が高く、リスクは比較的低い</td></tr>
+            <tr><td>新規ファイル作成</td><td>△</td><td>出力先を限定できるなら可</td></tr>
+            <tr><td>既存ファイル編集</td><td>△〜×</td><td>差分確認後に承認が安全</td></tr>
+            <tr><td>ターミナルコマンド</td><td>×</td><td>削除・インストール・外部通信リスクがある</td></tr>
+            <tr><td>ブラウザ操作</td><td>×</td><td>ログイン状態や個人情報に注意</td></tr>
+            <tr><td>MCPツール</td><td>×</td><td>外部API課金や誤操作リスクがある</td></tr>
+          </table>
+          <div class="danger">
+            <span class="label">原則：</span>
+            YOLO的な全自動承認は使わない。特にターミナル、MCP、ブラウザ、既存ファイル編集は手動承認を基本にする。
+          </div>
+
+          <h3>9.6 Clineに向く作業</h3>
+          <table>
+            <tr><th>作業</th><th>依頼例</th></tr>
+            <tr><td>Markdown整理</td><td><code>notes/xxx.md を見出し、表、未確定事項に分けて整理して</code></td></tr>
+            <tr><td>JSON/CSV整形</td><td><code>data/raw のJSONを読み、正規化して data/processed に保存して</code></td></tr>
+            <tr><td>HTMLレポート生成</td><td><code>整理済みJSONから単一HTMLレポートを作って</code></td></tr>
+            <tr><td>プロンプト管理</td><td><code>この作業を再利用可能なプロンプトにして prompts/ に保存して</code></td></tr>
+            <tr><td>複数ファイル修正</td><td><code>README、script、HTMLを整合するように更新して</code></td></tr>
+            <tr><td>MCP連携</td><td><code>X MCPを読むだけで使い、結果をJSON保存して</code></td></tr>
+          </table>
+
+          <h3>9.7 Clineに向かない作業</h3>
+          <table>
+            <tr><th>作業</th><th>理由</th><th>代替</th></tr>
+            <tr><td>方針の壁打ち</td><td>ファイル作業がないなら重い</td><td>ChatGPTアプリ</td></tr>
+            <tr><td>短い英文の文構造確認</td><td>一問一答で十分</td><td>ChatGPTアプリ</td></tr>
+            <tr><td>重いコード実装</td><td>API消費が増えやすい</td><td>Codex / Claude Code</td></tr>
+            <tr><td>秘密情報を含むブラウザ操作</td><td>誤操作リスクがある</td><td>手動操作</td></tr>
+            <tr><td>自動投稿・DM送信</td><td>誤送信リスクが高い</td><td>下書きまで</td></tr>
+          </table>
+
+          <h3>9.8 便利な定型プロンプト</h3>
+
+          <h4>調査メモをレポート構成にする</h4>
+          <pre><code>notes/xxx.md を読んで、
+1. 調査目的
+2. 判断軸
+3. 現時点の仮説
+4. 必要データ
+5. 最終レポート構成
+に整理してください。
+出力は reports/markdown/xxx_plan.md に保存してください。</code></pre>
+
+          <h4>貼り付けデータをJSON化する</h4>
+          <pre><code>data/raw/xxx.txt を読み、項目を抽出してJSON化してください。
+出力は data/processed/xxx_normalized.json。
+不明項目は unknown、推定は estimated としてください。</code></pre>
+
+          <h4>HTMLを改善する</h4>
+          <pre><code>reports/html/xxx.html を読み、
+視認性、表の見やすさ、章構成、スマホ表示を改善してください。
+ただし、元データの意味は変えないでください。
+変更前に改善方針を箇条書きで示してください。</code></pre>
+
+          <h4>Python処理を安全に作る</h4>
+          <pre><code>scripts/ にPythonスクリプトを作成してください。
+要件：
+- 入力ファイルがない場合はエラー表示
+- 文字コードはUTF-8
+- 既存出力ファイルは上書き前に確認
+- 処理ログをprint
+- 例外処理を入れる</code></pre>
+
+          <h4>作業をテンプレ化する</h4>
+          <pre><code>今回の作業手順を再利用できるように、
+prompts/xxx_workflow_prompt.md に保存してください。
+次回、別テーマでも使えるように、テーマ名・入力ファイル・出力ファイルを変数化してください。</code></pre>
+
+          <h3>9.9 Cline用チェックリスト</h3>
+          <div class="two">
+            <div class="card">
+              <h3>作業前</h3>
+              <ul>
+                <li>入力ファイルを指定したか</li>
+                <li>出力先を指定したか</li>
+                <li>既存ファイル上書き可否を指定したか</li>
+                <li>不明点の扱いを指定したか</li>
+                <li>APIキーや秘密情報を含めていないか</li>
+              </ul>
+            </div>
+            <div class="card">
+              <h3>作業後</h3>
+              <ul>
+                <li>生成ファイルを開いて確認したか</li>
+                <li>根拠不明な断定がないか</li>
+                <li>HTMLの表・リンクが崩れていないか</li>
+                <li>次回用プロンプトを保存したか</li>
+                <li>不要な一時ファイルを消したか</li>
+              </ul>
+            </div>
+          </div>
+        </section>
+
+        <section id="mcp">
+          <h2>11. X MCP read-only</h2>
+          <p>X MCPを使う場合、最初は「読むだけ」に限定します。投稿、返信、DM、フォロー、いいねは扱いません。</p>
+          <h3>9.1 Cline設定案</h3>
+          <pre><code>{
+  "mcpServers": {
+    "xapi_readonly": {
+      "type": "streamableHttp",
+      "url": "https://api.x.com/mcp",
+      "headers": {
+        "Authorization": "Bearer YOUR_X_BEARER_TOKEN"
+      }
+    },
+    "x_docs": {
+      "type": "streamableHttp",
+      "url": "https://docs.x.com/mcp"
+    }
+  }
+}</code></pre>
+          <div class="warn">
+            <span class="label">注意：</span>
+            Bearer TokenをGitHubや共有フォルダに置かない。プロジェクトに保存する場合は、公開しない前提のローカル専用フォルダにする。
+          </div>
+
+          <h3>9.2 調査テンプレ</h3>
+          <pre><code>X API MCPを使って、以下のキーワードの直近投稿を調査してください。
+
+キーワード：
+- Physical AI
+- humanoid robot
+- factory automation
+- AMR
+- warehouse automation
+
+出力：
+1. 注目企業
+2. 技術テーマ
+3. 展示会・イベント名
+4. 実証・導入事例
+5. 宣伝っぽい投稿
+6. 要確認URL
+
+制約：
+- 投稿・返信・DM・フォロー・いいねは禁止
+- 事実と主張を分ける
+- 投稿者属性が不明なら不明と書く
+- data/raw に生データ、reports/markdown に整理結果を保存</code></pre>
+        </section>
+
+
+        <section id="gas-drive">
+          <h2>12. Google Drive / GASで家族用HTML公開</h2>
+          <div class="ok">
+            <span class="label">重要：</span>
+            この運用では、VS CodeはローカルHTML作成だけでなく、<b>Google Drive / Google Apps Script（GAS）で家族向けHTMLを公開するための制作・管理場所</b>として使える。
+          </div>
+
+          <h3>11.1 位置づけ</h3>
+          <p>家族向けの予定表、旅行メモ、リンク集、カード・ポイント管理、空港移動メモなどは、ChatGPTアプリ内に置くより、HTMLとして公開しておくほうが使いやすい場合があります。</p>
+          <pre><code>VS Code
+  = HTML / CSS / JS / GASコードを作る場所
+
+Google Drive
+  = データやHTML素材を置く場所
+
+Google Apps Script
+  = Webアプリとして家族向けに公開する場所
+
+スマホ
+  = 家族が見る場所</code></pre>
+
+          <h3>11.2 ChatGPTアプリではなくVS Codeでやる理由</h3>
+          <table>
+            <tr><th>項目</th><th>ChatGPTアプリ</th><th>VS Code + GAS</th></tr>
+            <tr><td>一回限りの相談</td><td>◎</td><td>△</td></tr>
+            <tr><td>家族が何度も見るHTML</td><td>×</td><td>◎</td></tr>
+            <tr><td>CSS/JSの継続修正</td><td>△</td><td>◎</td></tr>
+            <tr><td>過去版の管理</td><td>△</td><td>○〜◎</td></tr>
+            <tr><td>スマホ表示確認</td><td>△</td><td>○</td></tr>
+            <tr><td>Google Drive / Sheet連携</td><td>△</td><td>◎</td></tr>
+          </table>
+
+          <h3>11.3 推奨フォルダ構成</h3>
+          <p>GAS公開用の成果物は、通常のレポートとは分けます。</p>
+          <pre><code>ai-research/
+├─ gas-webapps/
+│  ├─ family-portal/
+│  │  ├─ Code.gs
+│  │  ├─ index.html
+│  │  ├─ styles.html
+│  │  ├─ scripts.html
+│  │  ├─ appsscript.json
+│  │  └─ README.md
+│  ├─ travel-board/
+│  │  ├─ Code.gs
+│  │  ├─ index.html
+│  │  └─ README.md
+│  └─ point-dashboard/
+│     ├─ Code.gs
+│     ├─ index.html
+│     └─ README.md</code></pre>
+
+          <h3>11.4 GASの最小構成</h3>
+          <p>Apps ScriptのHTML Serviceでは、GASからHTMLを返してWebページとして表示できます。最小構成は次の形です。</p>
+
+          <h4>Code.gs</h4>
+          <pre><code>function doGet() {
+  return HtmlService
+    .createHtmlOutputFromFile('index')
+    .setTitle('Family Portal');
+}</code></pre>
+
+          <h4>index.html</h4>
+          <pre><code>&lt;!doctype html&gt;
+&lt;html lang="ja"&gt;
+&lt;head&gt;
+  &lt;meta charset="utf-8"&gt;
+  &lt;meta name="viewport" content="width=device-width, initial-scale=1"&gt;
+  &lt;title&gt;Family Portal&lt;/title&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;h1&gt;家族ポータル&lt;/h1&gt;
+  &lt;ul&gt;
+    &lt;li&gt;旅行予定&lt;/li&gt;
+    &lt;li&gt;空港移動メモ&lt;/li&gt;
+    &lt;li&gt;学校・家族イベント&lt;/li&gt;
+  &lt;/ul&gt;
+&lt;/body&gt;
+&lt;/html&gt;</code></pre>
+
+          <h3>11.5 claspを使うか、Apps Scriptエディタで貼るか</h3>
+          <p>GASをVS Codeから扱う方法は2つあります。</p>
+          <table>
+            <tr><th>方法</th><th>向くケース</th><th>メリット</th><th>デメリット</th></tr>
+            <tr><td>Apps Scriptエディタへ手動貼り付け</td><td>小規模・たまに更新</td><td>簡単。環境構築が少ない</td><td>ローカル管理と同期しにくい</td></tr>
+            <tr><td>clasp</td><td>継続更新・複数ファイル管理</td><td>VS Codeで開発し、GASへpushできる</td><td>Node.js、ログイン、設定が必要</td></tr>
+          </table>
+
+          <div class="note">
+            <span class="label">判断：</span>
+            最初は手動貼り付けで十分。家族用HTMLを継続更新するなら、あとで clasp に移行する。
+          </div>
+
+          <h3>11.6 claspを使う場合の流れ</h3>
+          <p>Google公式のclaspは、Apps Scriptプロジェクトをローカルのターミナルから作成・編集・デプロイ管理するためのCLIです。</p>
+          <pre><code>npm install -g @google/clasp
+clasp login
+clasp clone &lt;SCRIPT_ID&gt;
+# VS Codeで編集
+clasp push</code></pre>
+
+          <p>新規作成する場合は、既存プロジェクトをcloneするだけでなく、ローカルからApps Scriptプロジェクトを作ることもできます。</p>
+          <pre><code>clasp create --type webapp --title "family-portal"
+clasp push
+clasp open</code></pre>
+
+          <h3>11.7 デプロイの考え方</h3>
+          <p>Apps ScriptのWebアプリは、デプロイ設定でURLを発行します。GASにはテスト向けのHead deploymentと、公開向けのVersioned deploymentという考え方があります。</p>
+          <table>
+            <tr><th>種類</th><th>用途</th></tr>
+            <tr><td>Head deployment</td><td>開発中の確認。現在のコードが反映される</td></tr>
+            <tr><td>Versioned deployment</td><td>家族などに共有する安定版。特定バージョンを公開する</td></tr>
+          </table>
+
+          <h3>11.8 家族用HTMLで使いやすいテーマ</h3>
+          <table>
+            <tr><th>テーマ</th><th>内容</th><th>データ元</th></tr>
+            <tr><td>家族ポータル</td><td>よく使うリンク、予定、連絡先メモ</td><td>HTML直書き / Google Sheet</td></tr>
+            <tr><td>旅行ボード</td><td>旅程、空港移動、ホテル、地図リンク</td><td>Markdown / JSON / Sheet</td></tr>
+            <tr><td>学校・家族イベント</td><td>日付、持ち物、集合時間</td><td>Google Calendar / Sheet</td></tr>
+            <tr><td>ポイント・カードメモ</td><td>ポイント残高、カード切替、期限</td><td>JSON / Sheet</td></tr>
+            <tr><td>緊急メモ</td><td>保険、病院、連絡先、忘れ物窓口</td><td>HTML直書き</td></tr>
+          </table>
+
+          <h3>11.9 Clineへの依頼テンプレ</h3>
+          <pre><code>gas-webapps/family-portal/ の構成で、
+家族用HTMLポータルを作成してください。
+
+要件：
+- スマホで見やすい
+- 単一ページ
+- 家族予定、旅行予定、重要リンク、メモ欄を作る
+- 個人情報は最小限
+- Code.gs と index.html に分ける
+- Apps Script HTML Serviceで動く形式にする
+- 出力前にファイル構成を提案する
+- 既存ファイルは勝手に上書きしない</code></pre>
+
+          <h3>11.10 GAS公開時の安全ルール</h3>
+          <div class="danger">
+            <span class="label">公開範囲に注意：</span>
+            家族用HTMLでも、URLを知っていれば見られる設定にすると、実質公開に近い。個人情報・住所・学校名・予定詳細・認証情報は載せすぎない。
+          </div>
+          <table>
+            <tr><th>項目</th><th>推奨</th></tr>
+            <tr><td>住所・電話番号</td><td>原則載せない。必要なら限定的に</td></tr>
+            <tr><td>学校名・子どもの予定</td><td>詳細を書きすぎない</td></tr>
+            <tr><td>航空券・ホテル予約番号</td><td>載せない</td></tr>
+            <tr><td>カード番号・会員番号</td><td>載せない</td></tr>
+            <tr><td>APIキー・トークン</td><td>絶対に載せない</td></tr>
+            <tr><td>公開範囲</td><td>可能ならGoogleアカウント制限。難しければ情報量を抑える</td></tr>
+          </table>
+
+          <h3>11.11 VS Code運用での結論</h3>
+          <pre><code>ChatGPTアプリ
+  = 家族用HTMLの構成相談、文面レビュー
+
+VS Code + Cline
+  = Code.gs / index.html / CSS / JS 作成
+
+Google Apps Script
+  = Webアプリとして公開
+
+Google Drive / Sheet
+  = 必要なデータ置き場</code></pre>
+        </section>
+
+
+        <section id="business-trip">
+          <h2>13. 出張計画・旅程比較で使う</h2>
+          <div class="ok">
+            <span class="label">位置づけ：</span>
+            出張計画は、VS Code活用のかなり重要な用途。ChatGPTアプリで相談し、VS Codeで候補・条件・比較表・HTMLレポートを残すのがよい。
+          </div>
+
+          <h3>12.1 ChatGPTアプリとVS Codeの分担</h3>
+          <table>
+            <tr><th>工程</th><th>向く場所</th><th>理由</th></tr>
+            <tr><td>ざっくり方針相談</td><td>ChatGPTアプリ</td><td>会話で条件を詰めやすい</td></tr>
+            <tr><td>候補イベント・都市の比較</td><td>ChatGPTアプリ → VS Code</td><td>まず相談、確定情報はファイル化</td></tr>
+            <tr><td>航空券・ホテル候補の整理</td><td>VS Code</td><td>表、JSON、CSV、HTMLとして残す</td></tr>
+            <tr><td>費用・時間・リスク比較</td><td>VS Code</td><td>条件変更に強い</td></tr>
+            <tr><td>最終判断</td><td>ChatGPTアプリ</td><td>複数案の意味づけや意思決定に向く</td></tr>
+            <tr><td>家族共有</td><td>GAS / HTML</td><td>スマホで見られる形にする</td></tr>
+          </table>
+
+          <h3>12.2 出張計画用フォルダ構成</h3>
+          <pre><code>ai-research/
+├─ trips/
+│  ├─ 2026-rss-sydney/
+│  │  ├─ README.md
+│  │  ├─ conditions.md
+│  │  ├─ itinerary.md
+│  │  ├─ flights/
+│  │  │  ├─ raw/
+│  │  │  └─ flight_options.csv
+│  │  ├─ hotels/
+│  │  │  ├─ raw/
+│  │  │  ├─ hotel_candidates.json
+│  │  │  └─ hotel_scores.csv
+│  │  ├─ local_transport/
+│  │  ├─ costs/
+│  │  ├─ reports/
+│  │  │  ├─ trip_summary.md
+│  │  │  └─ trip_dashboard.html
+│  │  └─ archive/
+│  ├─ 2026-hre-stuttgart/
+│  └─ 2027-rse-boston/</code></pre>
+
+          <h3>12.3 conditions.md に必ず残すもの</h3>
+          <p>出張計画では、途中で前提が混ざると判断が壊れます。まず条件を固定ファイルにします。</p>
+          <pre><code># 出張条件
+
+## 目的
+- 例：HRE Stuttgart参加、工場見学、欧州FA/ロボティクス動向調査
+
+## 固定条件
+- 出発地：
+- 到着地：
+- 会期：
+- 業務終了時刻：
+- 帰国期限：
+- 予算上限：
+- 利用可能空港：
+- 避けたい機材・経路：
+- ホテル条件：
+
+## 優先順位
+1. 到着確実性
+2. 移動負荷
+3. 総額
+4. ホテル快適性
+5. ポイント・マイル
+
+## 未確定事項
+- unknown として残す
+
+## 勝手に仮定してはいけないこと
+- 到着時刻
+- 午前帰国などの条件
+- 工場見学可否
+- ホテル立地の安全性
+- 航空券の実在性</code></pre>
+
+          <div class="warn">
+            <span class="label">重要：</span>
+            「推定の確認をせずに話を膨らませない」ため、conditions.md を基準ファイルにする。Clineにも必ずこれを読ませる。
+          </div>
+
+          <h3>12.4 旅程比較で残すデータ</h3>
+          <table>
+            <tr><th>ファイル</th><th>内容</th><th>使い方</th></tr>
+            <tr><td>flight_options.csv</td><td>航空券候補</td><td>航空会社、出発地、到着地、時間、価格を比較</td></tr>
+            <tr><td>hotel_candidates.json</td><td>ホテル候補</td><td>価格、場所、快適性、会場距離を整理</td></tr>
+            <tr><td>hotel_scores.csv</td><td>ホテル評価</td><td>エリア、移動、業務快適性、TICを比較</td></tr>
+            <tr><td>trip_summary.md</td><td>判断メモ</td><td>なぜこの案を選んだかを残す</td></tr>
+            <tr><td>trip_dashboard.html</td><td>可視化</td><td>候補比較を一目で見る</td></tr>
+            <tr><td>family_share.html</td><td>家族共有用</td><td>旅程・帰宅予定・緊急連絡だけに絞る</td></tr>
+          </table>
+
+          <h3>12.5 出張計画ダッシュボードの標準項目</h3>
+          <p>HTMLレポートには、毎回同じ項目を入れると比較しやすくなります。</p>
+          <ul>
+            <li>出張目的</li>
+            <li>確定条件</li>
+            <li>候補ルート一覧</li>
+            <li>総額比較</li>
+            <li>移動時間比較</li>
+            <li>リスク比較</li>
+            <li>ホテル候補比較</li>
+            <li>会場・空港・ホテル位置関係</li>
+            <li>家族共有用の要約</li>
+            <li>未確定事項</li>
+            <li>次に確認すること</li>
+          </ul>
+
+          <h3>12.6 Clineへの依頼テンプレ：出張計画</h3>
+          <pre><code>trips/2026-xxx/conditions.md を必ず読んでください。
+その条件を前提に、data/raw にある航空券・ホテル候補を整理し、
+reports/trip_dashboard.html を作成してください。
+
+出力に含めるもの：
+- 候補一覧
+- 総額比較
+- 時間比較
+- リスク
+- 推奨案
+- 推奨しない案
+- 未確定事項
+- 次に確認すること
+
+制約：
+- conditions.md にない条件を勝手に追加しない
+- 不明は unknown
+- 推定は estimated / confidence を付ける
+- 価格と時刻は元データを優先
+- 家族共有用には詳細すぎる情報を出さない
+- 既存ファイルを上書きする前に差分を示す</code></pre>
+
+          <h3>12.7 Clineへの依頼テンプレ：ホテル比較</h3>
+          <pre><code>trips/2026-xxx/hotels/raw/ のホテル候補を読み、
+以下の観点で整理してください。
+
+評価軸：
+- 会場への移動
+- 空港への移動
+- 駅への近さ
+- 周辺利便性
+- 治安・夜の移動リスク
+- 部屋の業務快適性
+- 空調・水回り・防音
+- 価格
+- 朝食有無
+- 総合TIC
+
+出力：
+- hotels/hotel_candidates.json
+- hotels/hotel_scores.csv
+- reports/hotel_comparison.html
+
+制約：
+- Google実測がない場合は estimated
+- 位置情報が曖昧なら confidence: low
+- 不明は unknown
+- ランキング理由を短く書く</code></pre>
+
+          <h3>12.8 家族共有版と自分用詳細版を分ける</h3>
+          <p>出張計画HTMLは、<b>自分用詳細版</b>と<b>家族共有版</b>を分けます。</p>
+          <table>
+            <tr><th>種類</th><th>入れる情報</th><th>入れない情報</th></tr>
+            <tr><td>自分用詳細版</td><td>航空券候補、価格、ホテル比較、リスク、判断理由</td><td>APIキー、予約番号、カード番号</td></tr>
+            <tr><td>家族共有版</td><td>出発日、帰宅予定、滞在都市、緊急時の連絡方針</td><td>詳細な予約番号、決済情報、細かい業務予定</td></tr>
+          </table>
+
+          <pre><code>reports/trip_dashboard.html
+  = 自分用。詳細比較。
+
+gas-webapps/travel-board/index.html
+  = 家族共有用。必要最低限。</code></pre>
+
+          <h3>12.9 出張計画での実用フロー</h3>
+          <div class="flow">
+            <div class="step"><b>1.</b> ChatGPTアプリで「どの案があり得るか」を相談する。</div>
+            <div class="step"><b>2.</b> VS Codeの <code>trips/xxx/conditions.md</code> に固定条件を残す。</div>
+            <div class="step"><b>3.</b> 航空券・ホテル候補を <code>data/raw</code> や <code>flights/raw</code> に置く。</div>
+            <div class="step"><b>4.</b> ClineにCSV/JSON化させる。</div>
+            <div class="step"><b>5.</b> Clineで比較HTMLを作る。</div>
+            <div class="step"><b>6.</b> ChatGPTアプリで「この判断でよいか」をレビューする。</div>
+            <div class="step"><b>7.</b> 家族共有が必要ならGAS用HTMLに要約する。</div>
+          </div>
+
+          <h3>12.10 出張計画での結論</h3>
+          <pre><code>ChatGPTアプリ
+  = 相談、判断、条件の整理
+
+VS Code + Cline
+  = 候補データ整理、比較表、HTML化、版管理
+
+GAS / Drive
+  = 家族共有用HTML
+
+Codex / Claude Code
+  = 旅程比較ツールやHTML生成スクリプトの実装</code></pre>
+        </section>
+
+
+        <section id="md-docs">
+          <h2>14. AI文書はMarkdownで作る</h2>
+          <div class="ok">
+            <span class="label">結論：</span>
+            後輩の「AIの文書はMarkdownで」という指摘はかなり妥当。AIにいきなりPowerPointやWordを作らせるより、まずMarkdownで構造化原稿を作るほうが安定する。
+          </div>
+
+          <h3>13.1 Markdownを中間成果物にする理由</h3>
+          <table>
+            <tr><th>理由</th><th>説明</th></tr>
+            <tr><td>構造が明確</td><td>見出し、箇条書き、表、コード、引用をテキストで表現できる</td></tr>
+            <tr><td>AIが扱いやすい</td><td>WordやPowerPointより差分・修正・再構成がしやすい</td></tr>
+            <tr><td>版管理しやすい</td><td>どこを変えたか比較しやすい</td></tr>
+            <tr><td>変換しやすい</td><td>HTML、PDF、Word、PowerPointの原稿に展開できる</td></tr>
+            <tr><td>チャットに貼り戻しやすい</td><td>ChatGPTアプリでレビューしやすい</td></tr>
+            <tr><td>軽い</td><td>添付・保存・検索が容易</td></tr>
+          </table>
+
+          <h3>13.2 資料作成の標準フロー</h3>
+          <pre><code>ChatGPTアプリ
+  = 論点整理、構成相談、レビュー
+
+VS Code + Markdown
+  = 本文原稿、章立て、表、メモ、修正履歴
+
+Cline / Codex / Claude Code
+  = mdの整形、分割、HTML化、スライド原稿化
+
+最終形式
+  = HTML / PowerPoint / Word / PDF / GAS公開</code></pre>
+
+          <h3>13.3 資料作成フォルダ構成</h3>
+          <pre><code>docs/
+├─ 2026-physical-ai-report/
+│  ├─ 00_requirements.md
+│  ├─ 01_outline.md
+│  ├─ 02_draft.md
+│  ├─ 03_review_notes.md
+│  ├─ 04_final.md
+│  ├─ assets/
+│  ├─ data/
+│  └─ export/
+│     ├─ report.html
+│     ├─ slides_outline.md
+│     └─ handout.md
+└─ 2026-business-trip-policy/
+   ├─ 00_requirements.md
+   ├─ 01_outline.md
+   ├─ 02_draft.md
+   └─ export/</code></pre>
+
+          <h3>13.4 Markdown文書の基本テンプレ</h3>
+          <pre><code># タイトル
+
+## 1. 目的
+この文書で決めたいこと、共有したいことを書く。
+
+## 2. 背景
+なぜこの資料が必要かを書く。
+
+## 3. 結論
+先に結論を書く。
+
+## 4. 判断軸
+- 判断軸1
+- 判断軸2
+- 判断軸3
+
+## 5. 比較表
+| 案 | メリット | デメリット | 評価 |
+|---|---|---|---|
+| A案 |  |  |  |
+| B案 |  |  |  |
+
+## 6. 詳細
+### 6.1 論点1
+### 6.2 論点2
+### 6.3 論点3
+
+## 7. 未確定事項
+- unknown:
+- 要確認:
+
+## 8. 次アクション
+- [ ] 確認事項1
+- [ ] 確認事項2</code></pre>
+
+          <h3>13.5 AIにMarkdownを書かせる依頼テンプレ</h3>
+          <pre><code>以下の内容を、社内共有用のMarkdown文書にしてください。
+
+条件：
+- 最初に結論を書く
+- 見出しは H2/H3 を使う
+- 比較は表にする
+- 不明点は「未確定事項」に分ける
+- 推測は推測と明記する
+- そのままVS Codeに保存できるMarkdown形式にする
+- PowerPoint化しやすいように、1章1メッセージで意味が通る構成にする</code></pre>
+
+          <h3>13.6 Markdownからスライド原稿にする</h3>
+          <p>PowerPointにする前に、まずMarkdownでスライド原稿を作ります。</p>
+          <pre><code># スライド原稿：Physical AI調査
+
+---
+
+## 1. 本日の結論
+- 結論1
+- 結論2
+- 結論3
+
+Speaker note:
+ここで背景を30秒で説明する。
+
+---
+
+## 2. なぜ今Physical AIか
+- 産業機器への適用可能性
+- ロボット・FA・物流との接続
+- 海外展示会での兆候
+
+Speaker note:
+展示会・企業動向と接続して説明する。</code></pre>
+
+          <div class="note">
+            <span class="label">ポイント：</span>
+            いきなりスライドを作るより、Markdownで「1スライド1メッセージ」にしてからPowerPoint化するほうが修正しやすい。
+          </div>
+
+          <h3>13.7 Clineへの依頼テンプレ：Markdown資料作成</h3>
+          <pre><code>docs/2026-xxx/00_requirements.md を読んで、
+社内共有用のMarkdown資料を作成してください。
+
+出力：
+- docs/2026-xxx/01_outline.md
+- docs/2026-xxx/02_draft.md
+
+条件：
+- 結論ファースト
+- 章構成を明確にする
+- 比較表を入れる
+- 未確定事項を分ける
+- 不明は unknown
+- 推測は estimated
+- PowerPoint化しやすいよう、各章の主張を短くする
+- 既存ファイルは上書き前に確認</code></pre>
+
+          <h3>13.8 MarkdownからHTMLにする</h3>
+          <p>家族用・社内共有用・自分用ダッシュボードは、Markdownを原稿にしてHTMLへ変換します。</p>
+          <pre><code>docs/xxx/04_final.md
+  ↓
+Cline / Python / Pandoc
+  ↓
+docs/xxx/export/report.html</code></pre>
+
+          <h3>13.9 Markdownで作るべき資料</h3>
+          <table>
+            <tr><th>資料</th><th>Markdown適性</th><th>理由</th></tr>
+            <tr><td>出張計画まとめ</td><td>◎</td><td>条件、候補、比較、未確定事項を整理しやすい</td></tr>
+            <tr><td>展示会・学会調査</td><td>◎</td><td>イベント候補や判断軸を表にしやすい</td></tr>
+            <tr><td>技術調査レポート</td><td>◎</td><td>章立て、図表、参考情報の整理に向く</td></tr>
+            <tr><td>会議アジェンダ</td><td>◎</td><td>議題、論点、決定事項を管理しやすい</td></tr>
+            <tr><td>家族用HTMLの原稿</td><td>○</td><td>公開前の下書きに向く</td></tr>
+            <tr><td>最終PowerPoint</td><td>△</td><td>原稿はMarkdown、最終成形はPowerPoint</td></tr>
+            <tr><td>正式提出Word</td><td>△</td><td>原稿はMarkdown、最終体裁はWord</td></tr>
+          </table>
+
+          <h3>13.10 Markdown運用の結論</h3>
+          <pre><code>AIに直接「資料を作って」ではなく、
+
+1. 要件をMarkdown化
+2. 構成をMarkdown化
+3. 本文をMarkdown化
+4. レビューコメントをMarkdown化
+5. 最終的にHTML / PowerPoint / Wordへ展開
+
+という順番にする。</code></pre>
+        </section>
+
+        <section id="chatgpt">
+          <h2>15. ChatGPTアプリとの使い分け</h2>
+          <h3>ChatGPTアプリでやる</h3>
+          <ul>
+            <li>「この方針でよいか？」の相談</li>
+            <li>旅行・出張・カード・学会候補の比較</li>
+            <li>文章の言い換え、英語学習、文構造確認</li>
+            <li>VS Codeで作ったHTML/Markdownのレビュー</li>
+            <li>実装前の要件整理</li>
+          </ul>
+
+          <h3>VS Codeでやる</h3>
+          <ul>
+            <li>調査メモを残す</li>
+            <li>JSON/CSVを保存する</li>
+            <li>HTMLレポートを生成する</li>
+            <li>Pythonスクリプトを書く</li>
+            <li>Clineに複数ファイル作業をさせる</li>
+            <li>MCPを接続する</li>
+          </ul>
+
+          <div class="note">
+            <span class="label">判断基準：</span>
+            一回限りの相談ならChatGPTアプリ。後で再利用する成果物を残すならVS Code。
+          </div>
+        </section>
+
+        <section id="prompts">
+          <h2>16. プロンプト集</h2>
+
+          <h3>11.1 調査メモを構造化</h3>
+          <pre><code>notes/xxx.md を読んで、調査対象、評価軸、出力形式、未確定事項に分けて整理してください。
+結果は reports/markdown/xxx_plan.md に保存してください。</code></pre>
+
+          <h3>11.2 JSONからHTML化</h3>
+          <pre><code>data/processed/xxx.json を読み、
+比較表、スコア、コメント、未確定事項が見えるHTMLレポートを作成してください。
+出力先は reports/html/xxx_report.html。
+CSSは単一HTML内に含めてください。</code></pre>
+
+          <h3>11.3 不明点を勝手に埋めない</h3>
+          <pre><code>不明な項目は unknown としてください。
+推定する場合は estimated とし、confidence を low / medium / high で付けてください。
+根拠がない情報を断定しないでください。</code></pre>
+
+          <h3>11.4 既存ファイルの安全更新</h3>
+          <pre><code>既存ファイルを直接上書きせず、まず差分を示してください。
+必要なら backup/ にコピーを作ってから更新してください。</code></pre>
+        </section>
+
+        <section id="security">
+          <h2>17. 安全運用</h2>
+          <div class="danger">
+            <span class="label">重要：</span>
+            AIエージェントに広い権限を渡すと、誤削除・誤送信・API課金・トークン漏えいのリスクがあります。
+          </div>
+          <table>
+            <tr><th>リスク</th><th>対策</th></tr>
+            <tr><td>APIキー漏えい</td><td><code>.env</code> に置く。GitHubへ上げない。公開リポジトリで使わない。</td></tr>
+            <tr><td>Clineの誤編集</td><td>diffを確認してから承認。重要ファイルはバックアップ。</td></tr>
+            <tr><td>API課金の増加</td><td>上限設定。ログ確認。重い作業は月額契約内のCodex/Claude Code優先。</td></tr>
+            <tr><td>Xの誤投稿</td><td>read-only運用。投稿・返信・DM権限は使わない。</td></tr>
+            <tr><td>拡張機能リスク</td><td>必要最小限だけ入れる。信頼できないワークスペースでは実行しない。</td></tr>
+          </table>
+        </section>
+
+        <section id="roadmap">
+          <h2>18. 30日ロードマップ</h2>
+          <h3>Day 1-3：作業場を作る</h3>
+          <ul>
+            <li>VS Code導入</li>
+            <li><code>C:\work\ai-research\</code> を作成</li>
+            <li>フォルダ構成を作る</li>
+            <li>ClineとPython拡張を入れる</li>
+          </ul>
+
+          <h3>Day 4-10：メモ運用</h3>
+          <ul>
+            <li><code>notes</code> に調査メモを残す</li>
+            <li><code>prompts</code> に再利用プロンプトを保存</li>
+            <li>ClineでMarkdown整形を試す</li>
+          </ul>
+
+          <h3>Day 11-20：HTML出力</h3>
+          <ul>
+            <li>JSON/CSVを <code>data</code> に保存</li>
+            <li>ClineまたはPythonでHTML化</li>
+            <li>ホテル比較、カード比較、展示会比較などを1件作る</li>
+          </ul>
+
+          <h3>Day 21-30：MCP・自動化</h3>
+          <ul>
+            <li>X MCP read-onlyを試す</li>
+            <li>検索結果を <code>data/raw</code> に保存</li>
+            <li>HTMLレポートまでの流れをテンプレ化</li>
+          </ul>
+
+          <div class="ok">
+            <span class="label">最初のゴール：</span>
+            「VS Codeを開けば、調査メモ・生データ・整理済みデータ・HTMLレポートが同じ場所にある」状態にする。
+          </div>
+        </section>
+
+        <section id="refs">
+          <h2>参考情報</h2>
+          <ul>
+            <li>VS CodeはAI補完・エージェント作業を含む開発エディタとして提供されている。</li>
+            <li>VS CodeはMCPサーバの追加・管理、HTTP型MCPサーバ、headers設定をサポートしている。</li>
+            <li>VS CodeはMarkdownのサイドバイサイドプレビューに標準対応している。</li>
+            <li>ClineはVS Code上の自律型コーディングエージェントで、ファイル編集、コマンド実行、ブラウザ利用、MCP連携に対応している。</li>
+          </ul>
+        </section>
+      </main>
+    </div>
+
+    <footer>
+      Created for local AI workflow planning. Keep credentials out of shared folders and repositories.
+    </footer>
+  </div>
+</body>
+</html>
